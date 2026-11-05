@@ -1,10 +1,12 @@
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_not_required
 from django.db.models import Q
 
 from twilio.twiml.messaging_response import MessagingResponse
 from twilio.rest import Client
+from twilio.request_validator import RequestValidator
 
 from vehiculos.models import Vehiculo, FichaVehicular
 from cuentas.models import CuentaCorriente
@@ -82,10 +84,26 @@ def enviar_fotos_extra(vehiculo, to_number):
         )
 
 
+def _firma_twilio_valida(request):
+    """True si el pedido viene de Twilio (header X-Twilio-Signature)."""
+    if not TWILIO_AUTH_TOKEN:
+        return False
+    firma = request.META.get("HTTP_X_TWILIO_SIGNATURE", "")
+    url = request.build_absolute_uri()
+    return RequestValidator(TWILIO_AUTH_TOKEN).validate(url, request.POST.dict(), firma)
+
+
+# Público (Twilio no inicia sesión), pero SOLO responde a pedidos firmados
+# por Twilio: el bot devuelve deudas de clientes y precios.
+@login_not_required
 @csrf_exempt
 @require_POST
 def webhook(request):
     """Webhook que recibe mensajes de WhatsApp vía Twilio."""
+    if not _firma_twilio_valida(request):
+        print("[WHATSAPP BOT] pedido rechazado: firma de Twilio inválida o falta TWILIO_AUTH_TOKEN")
+        return HttpResponse("Forbidden", status=403)
+
     body = request.POST.get("Body", "").strip()
     from_number = request.POST.get("From", "")
 
