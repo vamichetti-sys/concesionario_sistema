@@ -613,7 +613,7 @@
         <div class="row g-3">
           <div class="col-md-2">
             <label class="fw-bold">Fecha de pago</label>
-            <input type="date" name="fecha_pago" class="form-control" required>
+            <input type="date" name="fecha_pago" class="form-control" value="{% now 'Y-m-d' %}" required>
           </div>
 
           <div class="col-md-2">
@@ -632,7 +632,7 @@
           </div>
 
           <div class="col-md-2 d-flex align-items-end">
-            <button type="submit" class="btn btn-primary w-100" onclick="this.disabled=true;this.form.submit();">
+            <button type="submit" class="btn btn-primary w-100" onclick="if (this.form.reportValidity()) { this.disabled = true; this.form.submit(); } return false;">
               Registrar pago
             </button>
           </div>
@@ -798,7 +798,7 @@
         <div class="row g-2">
           <div class="col-md-2">
             <label class="fw-bold">Fecha de pago</label>
-            <input type="date" name="fecha_pago" class="form-control" required>
+            <input type="date" name="fecha_pago" class="form-control" value="{% now 'Y-m-d' %}" required>
           </div>
           <div class="col-md-2">
             <label class="fw-bold">Monto</label>
@@ -813,7 +813,7 @@
             <input type="text" name="observaciones" class="form-control">
           </div>
           <div class="col-md-2 d-flex align-items-end">
-            <button type="submit" class="btn btn-warning w-100" onclick="this.disabled=true;this.form.submit();">
+            <button type="submit" class="btn btn-warning w-100" onclick="if (this.form.reportValidity()) { this.disabled = true; this.form.submit(); } return false;">
               Registrar
             </button>
           </div>

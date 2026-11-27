@@ -1410,32 +1410,38 @@ def registrar_pago_gasto(request):
     situacion = (request.POST.get("situacion") or "").strip()
     ente = (request.POST.get("ente") or "").strip()
 
+    def volver():
+        # Vuelve a la sección de pagos de la ficha para que el mensaje se vea.
+        if vehiculo_id and str(vehiculo_id).isdigit():
+            return redirect(reverse("vehiculos:ficha_completa", args=[vehiculo_id]) + "#pago-gastos")
+        return redirect(request.META.get("HTTP_REFERER") or "vehiculos:inicio")
+
     # ── Validaciones básicas ──
     if not vehiculo_id:
         messages.error(request, "Vehículo inválido.")
-        return redirect(request.META.get("HTTP_REFERER"))
+        return volver()
     if not monto_raw:
         messages.error(request, "El monto del pago debe ser mayor a 0.")
-        return redirect(request.META.get("HTTP_REFERER"))
+        return volver()
     if not fecha_pago:
         messages.error(request, "Para registrar un pago es obligatorio ingresar la fecha.")
-        return redirect(request.META.get("HTTP_REFERER"))
+        return volver()
 
     vehiculo = get_object_or_404(Vehiculo, id=vehiculo_id)
     ficha = vehiculo.ficha
 
     if concepto_key not in CONCEPTOS_GASTO:
         messages.error(request, "Concepto de gasto inválido.")
-        return redirect(request.META.get("HTTP_REFERER"))
+        return volver()
 
     try:
         monto = Decimal(str(monto_raw).replace(",", "."))
     except (ValueError, InvalidOperation):
         messages.error(request, "Monto inválido.")
-        return redirect(request.META.get("HTTP_REFERER"))
+        return volver()
     if monto <= 0:
         messages.error(request, "El monto del pago debe ser mayor a 0.")
-        return redirect(request.META.get("HTTP_REFERER"))
+        return volver()
 
     # ── La situación elegida define a quién pertenece el gasto ──
     # prov_* = lo asume el proveedor (me lo reintegra / pagó él);
@@ -1448,7 +1454,7 @@ def registrar_pago_gasto(request):
         pertenece = "cliente"
     else:
         messages.error(request, "Elegí una situación válida para este pago.")
-        return redirect("vehiculos:ficha_completa", vehiculo_id=vehiculo.id)
+        return volver()
 
     # Para el reintegro necesitamos saber QUÉ proveedor me debe.
     proveedor = _proveedor_de_vehiculo(vehiculo, ficha)
@@ -1458,7 +1464,7 @@ def registrar_pago_gasto(request):
             "Para marcar que el proveedor te reintegra, primero cargá el "
             "proveedor del vehículo en la pestaña Titularidad."
         )
-        return redirect("vehiculos:ficha_completa", vehiculo_id=vehiculo.id)
+        return volver()
 
     saldado = situacion in SITUACIONES_SALDADAS
     label = CONCEPTOS_GASTO[concepto_key]
@@ -1561,7 +1567,7 @@ def registrar_pago_gasto(request):
     else:
         messages.success(request, f"Pago registrado y saldado. {label}: ${monto}.")
 
-    return redirect("vehiculos:ficha_completa", vehiculo_id=vehiculo.id)
+    return volver()
 
 
 def proveedor_id_de(ficha):
