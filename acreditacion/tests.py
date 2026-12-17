@@ -115,8 +115,11 @@ class VistasTest(TestCase):
             return self.client.post(reverse("acreditacion:consulta"), datos)
 
     def test_lineas_iniciales_cargadas(self):
-        self.assertEqual(LineaCredito.objects.count(), 9)
-        self.assertTrue(LineaCredito.objects.filter(nombre="Jeep Avenger", cuotas="24").exists())
+        self.assertEqual(
+            set(LineaCredito.objects.values_list("entidad", flat=True)),
+            {"Banco Provincia", "Banco Nación", "Lever"},
+        )
+        self.assertFalse(LineaCredito.objects.filter(cotizador_url="").exists())
 
     def test_exige_autorizacion(self):
         r = self._consultar(autorizada="")
