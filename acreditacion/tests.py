@@ -174,3 +174,32 @@ class VistasTest(TestCase):
         self.assertEqual(r.status_code, 302)
         r = self.client.get(reverse("clientes:detalle_cliente", args=[self.cliente.pk]))
         self.assertNotContains(r, "Consultas crediticias")
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class EliminarTest(TestCase):
+    def setUp(self):
+        self.client.force_login(User.objects.create_user("adm", password="x", is_superuser=True, is_staff=True))
+        self.cli = Cliente.objects.create(nombre_completo="Ana", dni_cuit="1")
+        self.c = ConsultaCrediticia.objects.create(cuil=CUIL_OK, semaforo="verde", cliente=self.cli)
+
+    def test_get_no_borra(self):
+        self.client.get(reverse("acreditacion:eliminar", args=[self.c.pk]))
+        self.assertTrue(ConsultaCrediticia.objects.exists())
+
+    def test_borra_y_vuelve_a_la_ficha(self):
+        ficha = reverse("clientes:detalle_cliente", args=[self.cli.pk])
+        self.assertContains(self.client.get(ficha), reverse("acreditacion:eliminar", args=[self.c.pk]))
+        r = self.client.post(reverse("acreditacion:eliminar", args=[self.c.pk]), {"next": ficha})
+        self.assertRedirects(r, ficha)
+        self.assertFalse(ConsultaCrediticia.objects.exists())
+        self.assertTrue(Cliente.objects.filter(pk=self.cli.pk).exists())
+
+    def test_desde_detalle_va_al_historial(self):
+        det = reverse("acreditacion:detalle", args=[self.c.pk])
+        r = self.client.post(reverse("acreditacion:eliminar", args=[self.c.pk]), {"next": det})
+        self.assertRedirects(r, reverse("acreditacion:historial"))
+
+    def test_next_externo_ignorado(self):
+        r = self.client.post(reverse("acreditacion:eliminar", args=[self.c.pk]), {"next": "//malo.com"})
+        self.assertRedirects(r, reverse("acreditacion:historial"))

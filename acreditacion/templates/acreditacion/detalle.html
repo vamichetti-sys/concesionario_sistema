@@ -180,6 +180,13 @@
         </div>
     </form>
 </div>
+
+<div class="text-end mb-4">
+    <form method="post" action="{% url 'acreditacion:eliminar' c.id %}" style="display:inline;" onsubmit="return confirm('¿Borrar esta consulta? Se elimina definitivamente y no se puede recuperar.');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger"><i data-lucide="trash-2" style="width:16px;height:16px;margin-right:6px;"></i>Borrar consulta</button>
+    </form>
+</div>
 {% endblock %}
 
 {% block extra_js %}

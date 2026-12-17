@@ -121,6 +121,22 @@ def detalle(request, pk):
 
 
 # ==========================================================
+# ELIMINAR CONSULTA (definitivo)
+# ==========================================================
+@login_required
+def eliminar_consulta(request, pk):
+    c = get_object_or_404(ConsultaCrediticia, pk=pk)
+    if request.method == "POST":
+        c.delete()
+        messages.success(request, "Consulta eliminada.")
+        destino = request.POST.get("next") or ""
+        if destino.startswith("/") and not destino.startswith("//") and f"/consulta/{pk}/" not in destino:
+            return redirect(destino)
+        return redirect("acreditacion:historial")
+    return redirect("acreditacion:detalle", pk=pk)
+
+
+# ==========================================================
 # HISTORIAL
 # ==========================================================
 @login_required
