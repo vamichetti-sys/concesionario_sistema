@@ -818,6 +818,12 @@
                 <span>Reventa</span>
             </a>
             {% endif %}
+            {% if permisos_menu.acreditacion %}
+            <a href="/acreditacion/" class="nav-link {% if '/acreditacion/' in request.path %}active{% endif %}">
+                <i data-lucide="shield-check"></i>
+                <span>Acreditación prendaria</span>
+            </a>
+            {% endif %}
         </div>
     </div>
     {% endif %}

@@ -17,6 +17,7 @@ MODULOS = [
         {"clave": "cuentas_corrientes", "etiqueta": "Cuentas Corrientes", "url": "/cuentas/"},
         {"clave": "crm",                "etiqueta": "CRM",                "url": "/crm/"},
         {"clave": "reventa",            "etiqueta": "Reventa",            "url": "/reventa/"},
+        {"clave": "acreditacion",       "etiqueta": "Acreditación prendaria", "url": "/acreditacion/"},
     ]},
     {"clave": "documentacion", "etiqueta": "Documentación", "items": [
         {"clave": "gestoria",      "etiqueta": "Gestoría",      "url": "/gestoria/"},

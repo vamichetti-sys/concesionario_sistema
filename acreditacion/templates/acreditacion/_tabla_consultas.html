@@ -1,0 +1,35 @@
+{% load acreditacion_tags %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Fecha</th>
+                <th>CUIL</th>
+                <th>Nombre (BCRA)</th>
+                <th>Cliente</th>
+                <th>Semáforo</th>
+                <th>Línea elegida</th>
+                <th>Consultó</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in consultas %}
+            <tr>
+                <td>{{ c.fecha|date:"d/m/Y H:i" }}</td>
+                <td class="font-monospace">{{ c.cuil|cuil_mask }}</td>
+                <td>{{ c.denominacion|default:"–" }}</td>
+                <td>{% if c.cliente %}<a href="{% url 'clientes:detalle_cliente' c.cliente.id %}">{{ c.cliente.nombre_completo }}</a>{% else %}<span class="text-muted">–</span>{% endif %}</td>
+                <td>{% include "acreditacion/_semaforo.html" with s=c.semaforo %}</td>
+                <td>{{ c.linea_elegida|default:"–" }}</td>
+                <td>{{ c.usuario.username|default:"–" }}</td>
+                <td class="text-end">
+                    <a href="{% url 'acreditacion:detalle' c.id %}" class="btn btn-outline-primary btn-sm">Ver</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="text-center text-muted py-4">Todavía no hay consultas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

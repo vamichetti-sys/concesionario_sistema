@@ -137,6 +137,7 @@ urlpatterns = [
     path('agenda-pagos/', include('agenda_pagos.urls')),
     path('agenda-ingresos/', include('agenda_ingresos.urls')),
     path('financiacion/', include('financiacion.urls')),
+    path('acreditacion/', include('acreditacion.urls')),
     path('community/', include('community.urls')),
     path('auditoria/', include('auditoria.urls')),
 

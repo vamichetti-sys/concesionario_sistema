@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load formato_ar %}
+{% block title %}Líneas de crédito{% endblock %}
+{% block content %}
+{% include "acreditacion/_nav.html" with seccion="lineas" %}
+
+<div class="card p-0">
+    <div class="d-flex justify-content-between align-items-center p-4 pb-3">
+        <div class="d-flex align-items-center gap-2">
+            <i data-lucide="landmark" style="width:20px;height:20px;color:#3b82f6;"></i>
+            <h5 class="fw-bold mb-0">Líneas de crédito prendario</h5>
+        </div>
+        <a href="{% url 'acreditacion:linea_nueva' %}" class="btn btn-primary btn-sm">
+            <i data-lucide="plus" style="width:14px;height:14px;margin-right:4px;"></i> Nueva línea
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Entidad / línea</th><th>Tipo</th><th>Cuotas</th><th class="text-end">TNA</th><th class="text-end">Quebranto</th><th class="text-end">Monto máx.</th><th class="text-end">Gastos adm.</th><th>Vigencia</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for l in lineas %}
+                <tr {% if not l.activa %}style="opacity:.55;"{% endif %}>
+                    <td><span class="fw-semibold">{{ l.entidad }}</span><small class="d-block text-muted">{{ l.nombre }}</small></td>
+                    <td>{{ l.get_tipo_display }}{% if l.tasa_tipo %} · {{ l.get_tasa_tipo_display }}{% endif %}{% if l.anio_minimo %}<small class="d-block text-muted">desde {{ l.anio_minimo }}</small>{% endif %}</td>
+                    <td>{{ l.cuotas|default:"–" }}</td>
+                    <td class="text-end">{% if l.tna is not None %}{{ l.tna|floatformat:"-2" }}%{% else %}–{% endif %}</td>
+                    <td class="text-end">{% if l.quebranto is not None %}{{ l.quebranto|floatformat:"-2" }}%{% else %}–{% endif %}</td>
+                    <td class="text-end">{% if l.monto_maximo %}$ {{ l.monto_maximo|miles }}{% else %}–{% endif %}</td>
+                    <td class="text-end">{% if l.gastos_administrativos %}$ {{ l.gastos_administrativos|miles }}{% else %}–{% endif %}</td>
+                    <td>{% if l.vigente_hasta %}{{ l.vigente_hasta|date:"d/m/Y" }}{% if l.vencida %} <span class="badge bg-danger">Vencida</span>{% endif %}{% else %}–{% endif %}</td>
+                    <td>{% if l.activa %}<span class="badge bg-success">Activa</span>{% else %}<span class="badge bg-secondary">Inactiva</span>{% endif %}</td>
+                    <td class="text-end text-nowrap">
+                        {% if l.cotizador_url %}<a href="{{ l.cotizador_url }}" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm" title="Abrir cotizador"><i data-lucide="external-link" style="width:14px;height:14px;"></i></a>{% endif %}
+                        <a href="{% url 'acreditacion:linea_editar' l.id %}" class="btn btn-outline-secondary btn-sm" title="Editar"><i data-lucide="pencil" style="width:14px;height:14px;"></i></a>
+                        <form method="post" action="{% url 'acreditacion:linea_toggle' l.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-{% if l.activa %}warning{% else %}success{% endif %} btn-sm" title="{% if l.activa %}Desactivar{% else %}Activar{% endif %}"><i data-lucide="power" style="width:14px;height:14px;"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="10" class="text-center text-muted py-4">No hay líneas cargadas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script>if (typeof lucide !== 'undefined') lucide.createIcons();</script>{% endblock %}

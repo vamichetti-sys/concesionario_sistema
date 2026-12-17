@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% load formato_ar %}
+{% block title %}Consulta crediticia{% endblock %}
+{% block content %}
+{% include "acreditacion/_nav.html" with seccion="" %}
+
+<!-- ===============================
+     SEMÁFORO
+=============================== -->
+{% if c.semaforo == "verde" %}
+<div class="p-4 mb-4 d-flex align-items-center gap-3" style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;">
+    <div style="width:56px;height:56px;border-radius:50%;background:#10b981;flex-shrink:0;"></div>
+    <div><div class="fw-bold" style="font-size:20px;color:#065f46;">VERDE – Apto para presentar</div>
+    <div class="text-muted">Situación normal en todas las entidades y sin cheques rechazados.</div></div>
+</div>
+{% elif c.semaforo == "amarillo" %}
+<div class="p-4 mb-4 d-flex align-items-center gap-3" style="background:#fffbeb;border:1px solid #fde68a;border-radius:14px;">
+    <div style="width:56px;height:56px;border-radius:50%;background:#f59e0b;flex-shrink:0;"></div>
+    <div><div class="fw-bold" style="font-size:20px;color:#92400e;">AMARILLO – Revisar antes de presentar</div>
+    <div class="text-muted">{% if c.peor_situacion == 2 %}Tiene al menos una deuda en situación 2 (seguimiento especial).{% else %}Tiene cheques rechazados, ya pagados.{% endif %}</div></div>
+</div>
+{% else %}
+<div class="p-4 mb-4 d-flex align-items-center gap-3" style="background:#fef2f2;border:1px solid #fecaca;border-radius:14px;">
+    <div style="width:56px;height:56px;border-radius:50%;background:#ef4444;flex-shrink:0;"></div>
+    <div><div class="fw-bold" style="font-size:20px;color:#991b1b;">ROJO – Difícil de acreditar</div>
+    <div class="text-muted">{{ motivo_rojo }}</div></div>
+</div>
+{% endif %}
+
+<!-- ===============================
+     DATOS DE LA CONSULTA
+=============================== -->
+<div class="card p-4 mb-4">
+    <div class="row g-3">
+        <div class="col-md-3"><small class="text-muted d-block">CUIL</small><span class="fw-semibold font-monospace">{{ cuil_formateado }}</span></div>
+        <div class="col-md-4"><small class="text-muted d-block">Nombre según BCRA</small><span class="fw-semibold">{{ c.denominacion|default:"(sin datos en el BCRA)" }}</span></div>
+        <div class="col-md-3"><small class="text-muted d-block">Consultado</small><span>{{ c.fecha|date:"d/m/Y H:i" }} · {{ c.usuario.username|default:"–" }}</span></div>
+        <div class="col-md-2"><small class="text-muted d-block">Vehículo</small><span>{{ c.get_tipo_vehiculo_display|default:"Cualquiera" }}{% if c.anio_vehiculo %} · {{ c.anio_vehiculo }}{% endif %}</span></div>
+    </div>
+</div>
+
+<!-- ===============================
+     DEUDAS POR ENTIDAD
+=============================== -->
+<div class="card p-0 mb-4">
+    <div class="d-flex justify-content-between align-items-center p-4 pb-3 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <i data-lucide="building-2" style="width:20px;height:20px;color:#3b82f6;"></i>
+            <h5 class="fw-bold mb-0">Deudas por entidad</h5>
+            {% if periodo %}<span class="badge bg-light text-dark border ms-1">Período {{ periodo }}</span>{% endif %}
+        </div>
+        {% if entidades %}<span class="fw-semibold">Total: $ {{ total_deuda|miles }}</span>{% endif %}
+    </div>
+    {% if entidades %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Entidad</th><th class="text-center">Situación</th><th class="text-end">Monto</th><th class="text-center">Días de atraso</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for e in entidades %}
+                <tr>
+                    <td class="fw-semibold">{{ e.entidad }}</td>
+                    <td class="text-center">
+                        <span class="badge {% if e.situacion <= 1 %}bg-success{% elif e.situacion == 2 %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ e.situacion }}</span>
+                        <small class="text-muted d-block">{{ e.situacion_texto }}</small>
+                    </td>
+                    <td class="text-end">$ {{ e.monto|miles }}</td>
+                    <td class="text-center">{{ e.dias_atraso }}</td>
+                    <td>
+                        {% if e.proceso_judicial %}<span class="badge bg-danger">Proceso judicial</span>{% endif %}
+                        {% if e.refinanciaciones %}<span class="badge bg-secondary">Refinanciada</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted small px-4 py-2 mb-0">El BCRA informa los montos en miles de pesos; acá se muestran convertidos a pesos.</p>
+    {% else %}
+    <div class="text-center text-muted py-4">
+        <i data-lucide="check-circle-2" style="width:32px;height:32px;color:#10b981;"></i>
+        <p class="mb-0 mt-2">Sin deudas registradas en la Central de Deudores.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ===============================
+     CHEQUES RECHAZADOS
+=============================== -->
+<div class="card p-0 mb-4">
+    <div class="d-flex align-items-center gap-2 p-4 pb-3">
+        <i data-lucide="file-x" style="width:20px;height:20px;color:#ef4444;"></i>
+        <h5 class="fw-bold mb-0">Cheques rechazados</h5>
+    </div>
+    {% if cheques %}
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Causal</th><th>Nº cheque</th><th>Fecha rechazo</th><th class="text-end">Monto</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+                {% for ch in cheques %}
+                <tr>
+                    <td>{{ ch.causal }}</td>
+                    <td>{{ ch.nro|default:"–" }}</td>
+                    <td>{{ ch.fecha_rechazo|default:"–" }}</td>
+                    <td class="text-end">$ {{ ch.monto|miles }}</td>
+                    <td>{% if ch.pagado %}<span class="badge bg-success">Pagado {{ ch.fecha_pago }}</span>{% else %}<span class="badge bg-danger">Sin pagar</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted px-4 pb-4 mb-0">No registra cheques rechazados.</p>
+    {% endif %}
+</div>
+
+<!-- ===============================
+     CRÉDITOS DISPONIBLES
+=============================== -->
+<div class="card p-0 mb-4">
+    <div class="d-flex justify-content-between align-items-center p-4 pb-3 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <i data-lucide="landmark" style="width:20px;height:20px;color:#10b981;"></i>
+            <h5 class="fw-bold mb-0">Créditos disponibles</h5>
+        </div>
+        <small class="text-muted">Líneas activas{% if c.tipo_vehiculo %} para {{ c.get_tipo_vehiculo_display }}{% endif %}{% if c.anio_vehiculo %}, año {{ c.anio_vehiculo }}{% endif %}</small>
+    </div>
+    {% if lineas %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Entidad / línea</th><th>Tipo</th><th>Cuotas</th><th class="text-end">TNA</th><th class="text-end">Quebranto</th><th class="text-end">Monto máx.</th><th class="text-end">Gastos adm.</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for l in lineas %}
+                <tr>
+                    <td><span class="fw-semibold">{{ l.entidad }}</span><small class="d-block text-muted">{{ l.nombre }}{% if l.notas %} · {{ l.notas|truncatechars:80 }}{% endif %}</small></td>
+                    <td>{{ l.get_tipo_display }}{% if l.tasa_tipo %} · {{ l.get_tasa_tipo_display }}{% endif %}{% if l.anio_minimo %}<small class="d-block text-muted">desde {{ l.anio_minimo }}</small>{% endif %}</td>
+                    <td>{{ l.cuotas|default:"–" }}</td>
+                    <td class="text-end">{% if l.tna is not None %}{{ l.tna|floatformat:"-2" }}%{% else %}–{% endif %}</td>
+                    <td class="text-end">{% if l.quebranto is not None %}{{ l.quebranto|floatformat:"-2" }}%{% else %}–{% endif %}</td>
+                    <td class="text-end">{% if l.monto_maximo %}$ {{ l.monto_maximo|miles }}{% else %}–{% endif %}</td>
+                    <td class="text-end">{% if l.gastos_administrativos %}$ {{ l.gastos_administrativos|miles }}{% else %}–{% endif %}</td>
+                    <td class="text-end">
+                        {% if l.cotizador_url %}
+                        <a href="{{ l.cotizador_url }}" target="_blank" rel="noopener" class="btn btn-success btn-sm text-nowrap">
+                            <i data-lucide="external-link" style="width:13px;height:13px;margin-right:3px;"></i> Abrir cotizador
+                        </a>
+                        {% else %}
+                        <a href="{% url 'acreditacion:linea_editar' l.id %}" class="btn btn-outline-secondary btn-sm text-nowrap" title="Cargá el link del cotizador">Sin cotizador</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted px-4 pb-4 mb-0">No hay líneas activas que coincidan. <a href="{% url 'acreditacion:lineas' %}">Ver líneas de crédito</a></p>
+    {% endif %}
+</div>
+
+<!-- ===============================
+     CLIENTE / LÍNEA ELEGIDA / NOTAS
+=============================== -->
+<div class="card p-4 mb-4">
+    <form method="post" data-no-confirm>
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Cliente</label>{{ form.cliente }}</div>
+            <div class="col-md-4"><label class="form-label">Línea elegida</label>{{ form.linea_elegida }}</div>
+            <div class="col-md-4"><label class="form-label">Notas</label>{{ form.notas }}</div>
+        </div>
+        <div class="text-end mt-3">
+            {% if c.cliente %}<a href="{% url 'clientes:detalle_cliente' c.cliente.id %}" class="btn btn-outline-secondary me-2">Ir a la ficha del cliente</a>{% endif %}
+            <button type="submit" class="btn btn-primary"><i data-lucide="save" style="width:16px;height:16px;margin-right:6px;"></i>Guardar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+    $(function () { $('#id_cliente').select2({ placeholder: 'Sin cliente', allowClear: true, width: '100%' }); });
+</script>
+{% endblock %}

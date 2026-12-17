@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Historial de consultas{% endblock %}
+{% block content %}
+{% include "acreditacion/_nav.html" with seccion="historial" %}
+
+<div class="card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label small">Buscar</label>
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Nombre, cliente o dígitos del CUIL">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small">Semáforo</label>
+            <select name="semaforo" class="form-select">
+                <option value="">Todos</option>
+                <option value="verde" {% if sem == "verde" %}selected{% endif %}>Verde</option>
+                <option value="amarillo" {% if sem == "amarillo" %}selected{% endif %}>Amarillo</option>
+                <option value="rojo" {% if sem == "rojo" %}selected{% endif %}>Rojo</option>
+            </select>
+        </div>
+        <div class="col-md-3"><button class="btn btn-primary w-100">Filtrar</button></div>
+    </form>
+</div>
+
+<div class="card p-0">
+    {% include "acreditacion/_tabla_consultas.html" %}
+</div>
+{% endblock %}
+{% block extra_js %}<script>if (typeof lucide !== 'undefined') lucide.createIcons();</script>{% endblock %}

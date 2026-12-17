@@ -31,6 +31,7 @@ MODELOS_AUDITAR = [
     ("cuentas", "MovimientoCuenta"),
     # Clientes / CRM
     ("clientes", "Cliente"),
+    ("acreditacion", "LineaCredito"),
     ("crm", "Prospecto"),
     ("crm", "Seguimiento"),
     # Compraventa

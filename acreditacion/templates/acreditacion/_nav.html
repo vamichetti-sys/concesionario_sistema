@@ -1,0 +1,20 @@
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <i data-lucide="shield-check" style="width:26px;height:26px;color:#3b82f6;"></i>
+            <h3 class="fw-bold mb-0">Acreditación prendaria</h3>
+        </div>
+        <p class="text-muted mb-0">Situación crediticia del cliente (BCRA) y créditos prendarios disponibles</p>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'acreditacion:consulta' %}" class="btn btn-sm {% if seccion == 'consulta' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            <i data-lucide="search" style="width:14px;height:14px;margin-right:4px;"></i> Nueva consulta
+        </a>
+        <a href="{% url 'acreditacion:historial' %}" class="btn btn-sm {% if seccion == 'historial' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            <i data-lucide="history" style="width:14px;height:14px;margin-right:4px;"></i> Historial
+        </a>
+        <a href="{% url 'acreditacion:lineas' %}" class="btn btn-sm {% if seccion == 'lineas' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+            <i data-lucide="landmark" style="width:14px;height:14px;margin-right:4px;"></i> Líneas de crédito
+        </a>
+    </div>
+</div>

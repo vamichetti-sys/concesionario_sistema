@@ -104,6 +104,7 @@ INSTALLED_APPS = [
     "agenda_ingresos",
     "financiacion",
     "marketing",
+    "acreditacion",
 ]
 
 # ==========================================================

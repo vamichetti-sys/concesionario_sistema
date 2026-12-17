@@ -180,11 +180,21 @@ def detalle_cliente(request, cliente_id):
         vehiculo__es_0km=True
     ).exists()
 
+    # HISTORIAL DE CONSULTAS CREDITICIAS (BCRA) – solo con permiso al módulo
+    from permisos.access import puede_ver_clave
+    ver_acreditacion = puede_ver_clave(request.user, "acreditacion")
+    consultas_crediticias = (
+        cliente.consultas_crediticias.select_related("usuario", "linea_elegida")[:20]
+        if ver_acreditacion else []
+    )
+
     return render(
         request,
         'clientes/detalle_cliente.html',
         {
             'cliente': cliente,
+            'ver_acreditacion': ver_acreditacion,
+            'consultas_crediticias': consultas_crediticias,
             'cuenta_activa': cuenta_activa,
             'cuentas_activas': cuentas_activas,
             'cuentas_historial': cuentas_historial,

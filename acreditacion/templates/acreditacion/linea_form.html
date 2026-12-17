@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'acreditacion:lineas' %}" class="text-muted text-decoration-none d-inline-flex align-items-center mb-2" style="font-size:14px;">
+        <i data-lucide="arrow-left" style="width:16px;height:16px;margin-right:6px;"></i> Volver a líneas de crédito
+    </a>
+    <h3 class="fw-bold mb-1">{{ titulo }}</h3>
+</div>
+
+<div class="card p-4" style="max-width:900px;">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3 mb-3">
+            <div class="col-md-5"><label class="form-label">Entidad *</label>{{ form.entidad }}</div>
+            <div class="col-md-7"><label class="form-label">Nombre de la línea *</label>{{ form.nombre }}</div>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-3"><label class="form-label">Vehículo</label>{{ form.tipo }}</div>
+            <div class="col-md-3"><label class="form-label">Tipo de tasa</label>{{ form.tasa_tipo }}</div>
+            <div class="col-md-3"><label class="form-label">Año mínimo</label>{{ form.anio_minimo }}</div>
+            <div class="col-md-3"><label class="form-label">Cuotas disponibles</label>{{ form.cuotas }}</div>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-3"><label class="form-label">Monto máximo ($)</label>{{ form.monto_maximo }}</div>
+            <div class="col-md-3"><label class="form-label">Tasa / TNA %</label>{{ form.tna }}</div>
+            <div class="col-md-3"><label class="form-label">Quebranto %</label>{{ form.quebranto }}</div>
+            <div class="col-md-3"><label class="form-label">Gastos administrativos ($)</label>{{ form.gastos_administrativos }}</div>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6"><label class="form-label">Link al cotizador</label>{{ form.cotizador_url }}</div>
+            <div class="col-md-3"><label class="form-label">Vigente hasta</label>{{ form.vigente_hasta }}</div>
+            <div class="col-md-3"><div class="form-check mt-4">{{ form.activa }}<label class="form-check-label" for="{{ form.activa.id_for_label }}">Activa</label></div></div>
+        </div>
+        <div class="mb-3"><label class="form-label">Notas</label>{{ form.notas }}</div>
+
+        {% if form.errors %}
+        <div class="alert alert-danger mb-3" style="border-radius:10px;"><ul class="mb-0">
+            {% for field, errors in form.errors.items %}{% for error in errors %}<li>{{ error }}</li>{% endfor %}{% endfor %}
+        </ul></div>
+        {% endif %}
+
+        <hr class="my-4">
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-primary"><i data-lucide="save" style="width:16px;height:16px;margin-right:6px;"></i>Guardar</button>
+            <a href="{% url 'acreditacion:lineas' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block extra_js %}<script>if (typeof lucide !== 'undefined') lucide.createIcons();</script>{% endblock %}
